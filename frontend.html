@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Razorpay Test</title>
+</head>
+<body>
+  <button id="payBtn">Pay ₹500</button>
+
+  <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <script>
+    document.getElementById("payBtn").addEventListener("click", async () => {
+      try {
+        // Create order via backend
+        const res = await fetch("http://localhost:3000/create-order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ amount: 500, currency: "INR" })
+        });
+
+        const order = await res.json();
+
+        // Razorpay checkout options
+        const options = {
+          key: "rzp_test_R98BtYv1I1Cz79", // Your key_id
+          amount: order.amount,
+          currency: order.currency,
+          name: "Hackathon Payment",
+          order_id: order.id,
+          handler: function (response) {
+            alert("Payment successful! Payment ID: " + response.razorpay_payment_id);
+          },
+          prefill: { name: "Test User", email: "test@example.com" }
+        };
+
+        const rzp = new Razorpay(options);
+        rzp.open();
+      } catch (err) {
+        console.error("Payment error:", err);
+      }
+    });
+  </script>
+</body>
+</html>
